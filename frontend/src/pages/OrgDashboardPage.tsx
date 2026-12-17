@@ -316,7 +316,7 @@ export const OrgDashboardPage: React.FC = () => {
                             onClick={switchAccount}
                             className="px-3.5 py-1.5 rounded-lg bg-signal text-signal-foreground text-xs font-mono font-medium hover:bg-signal/90 transition-all"
                           >
-                            Switch Account (Sign in to Aarohi Global Bank)
+                            Switch Account (Sign in to Sandbox Test Bank)
                           </button>
                         </div>
                       )}

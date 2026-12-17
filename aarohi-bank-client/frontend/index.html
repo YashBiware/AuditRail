@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aarohi Global Bank — Internal Core Banking & Ledger</title>
+    <title>Sandbox Test Bank — Internal Core Banking & Ledger</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -151,8 +151,8 @@
 
 <div class="header">
     <div>
-        <div class="bank-title">AAROHI GLOBAL BANK</div>
-        <div style="font-size: 12px; color: #6B7280;">Core Banking Database Application &bull; Evidentiary API Connected</div>
+        <div class="bank-title">SANDBOX TEST BANK</div>
+        <div style="font-size: 12px; color: #6B7280;">Core Banking Testing Application &bull; Evidentiary API Connected</div>
     </div>
     <div class="role-switch">
         <label style="font-size: 12px; font-weight: bold;">Operating Role:</label>
@@ -202,12 +202,12 @@
 
                 <div class="form-group" id="accFromGroup">
                     <label>Source Account</label>
-                    <input type="text" id="accFrom" value="AAROHI-001" required>
+                    <input type="text" id="accFrom" value="TEST-001" required>
                 </div>
 
                 <div class="form-group" id="accToGroup">
                     <label>Target / Beneficiary Account</label>
-                    <input type="text" id="accTo" value="AAROHI-002" required>
+                    <input type="text" id="accTo" value="TEST-002" required>
                 </div>
 
                 <div class="form-group" id="amountGroup">
@@ -230,8 +230,8 @@
                 Configured Key: <code style="background:#E5E7EB; padding:2px 4px;">ar_live_admin-__IWk...</code>
             </div>
             <div class="stream" id="auditStream">
-[Aarohi Core Banking Bridge Initialized]
-Operating Bank: Aarohi Global Bank
+[Sandbox Test Bank Core Bridge Initialized]
+Operating Bank: Sandbox Test Bank
 Awaiting SQL transactions...
 Every database mutation will be dispatched to AuditRail via POST /api/v1/events
             </div>
@@ -279,10 +279,10 @@ Every database mutation will be dispatched to AuditRail via POST /api/v1/events
     const API_KEY = "ar_live_admin-__IWkYasdhUhhYtU18jD3zVci2H6oZ7fJ";
 
     let ACCOUNTS = [
-        { id: "AAROHI-001", name: "Aarohi Capital Reserve", type: "TREASURY", balance: 25000000.00 },
-        { id: "AAROHI-002", name: "Apex Retail Escrow", type: "COMMERCIAL", balance: 1420000.00 },
-        { id: "AAROHI-003", name: "Vanguard Settlement Corp", type: "SETTLEMENT", balance: 8850000.00 },
-        { id: "AAROHI-004", name: "Aarohi Operations Float", type: "OPERATIONAL", balance: 650000.00 }
+        { id: "TEST-001", name: "Sandbox Treasury Reserve", type: "TREASURY", balance: 25000000.00 },
+        { id: "TEST-002", name: "Sandbox Retail Escrow", type: "COMMERCIAL", balance: 1420000.00 },
+        { id: "TEST-003", name: "Test Settlement Corp", type: "SETTLEMENT", balance: 8850000.00 },
+        { id: "TEST-004", name: "Sandbox Operations Float", type: "OPERATIONAL", balance: 650000.00 }
     ];
 
     let currentRole = "MANAGER";
@@ -451,7 +451,7 @@ Every database mutation will be dispatched to AuditRail via POST /api/v1/events
     }
 
     async function runVerification() {
-        appendStream(`\n>>> TRIGGERING AUDITRAIL VERIFICATION WALK FOR AAROHI GLOBAL BANK <<<`);
+        appendStream(`\n>>> TRIGGERING AUDITRAIL VERIFICATION WALK FOR SANDBOX TEST BANK <<<`);
         try {
             const res = await fetch("http://localhost:8080/api/v1/verification/run", {
                 method: "POST",

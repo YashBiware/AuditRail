@@ -73,87 +73,87 @@ public class DevDataInitializer {
                 log.info("Initialized default Acme Global Logistics organization.");
             }
 
-            // 2. Aarohi Global Bank
-            String aarohiOrgId = "11111111-1111-1111-1111-111111111111";
-            String aarohiKeyHash = "91cc2e501534a12e9831f1e87f6c21970be151b275fb34e16b6e9a6dbf8a2593";
-            if (!orgRepo.existsById(aarohiOrgId)) {
+            // 2. Sandbox Test Bank
+            String testOrgId = "11111111-1111-1111-1111-111111111111";
+            String testKeyHash = "91cc2e501534a12e9831f1e87f6c21970be151b275fb34e16b6e9a6dbf8a2593";
+            if (!orgRepo.existsById(testOrgId)) {
                 Organization org = new Organization();
-                org.setId(aarohiOrgId);
-                org.setName("Aarohi Global Bank");
-                org.setSlug("aarohi-bank");
+                org.setId(testOrgId);
+                org.setName("Sandbox Test Bank");
+                org.setSlug("sandbox-test-bank");
                 org.setStatus("ACTIVE");
                 orgRepo.save(org);
 
                 ChainHead head = new ChainHead();
-                head.setOrganizationId(aarohiOrgId);
+                head.setOrganizationId(testOrgId);
                 head.setLatestSequenceNumber(0L);
                 head.setLatestEventHash("0000000000000000000000000000000000000000000000000000000000000000");
                 chainHeadRepo.save(head);
 
                 User admin = new User();
                 admin.setId("11111111-1111-1111-1111-111111111110");
-                admin.setOrganizationId(aarohiOrgId);
-                admin.setEmail("admin@aarohibank.com");
+                admin.setOrganizationId(testOrgId);
+                admin.setEmail("admin@sandboxtestbank.com");
                 admin.setPasswordHash(passwordEncoder.encode("Admin@AuditRail2026!"));
                 admin.setRole("ADMIN");
                 admin.setAccountStatus("ACTIVE");
                 admin.setTotpEnabled(false);
                 userRepo.save(admin);
 
-                ApiKey key = apiKeyRepo.findByKeyHashAndStatus(aarohiKeyHash, "ACTIVE").orElseGet(() -> {
+                ApiKey key = apiKeyRepo.findByKeyHashAndStatus(testKeyHash, "ACTIVE").orElseGet(() -> {
                     ApiKey k = new ApiKey();
                     k.setId("11111111-1111-1111-1111-111111111120");
                     return k;
                 });
-                key.setOrganizationId(aarohiOrgId);
+                key.setOrganizationId(testOrgId);
                 key.setKeyPrefix("ar_live_admin");
-                key.setKeyHash(aarohiKeyHash);
-                key.setLabel("Aarohi Core Banking Ingestion Key");
+                key.setKeyHash(testKeyHash);
+                key.setLabel("Sandbox Test Bank Ingestion Key");
                 key.setStatus("ACTIVE");
                 key.setCreatedByUserId(admin.getId());
                 apiKeyRepo.save(key);
 
-                log.info("Initialized default Aarohi Global Bank organization with user key.");
+                log.info("Initialized default Sandbox Test Bank organization with user key.");
             } else {
                 // Ensure existing org name and API key match
-                Organization existing = orgRepo.findById(aarohiOrgId).get();
-                existing.setName("Aarohi Global Bank");
-                existing.setSlug("aarohi-bank");
+                Organization existing = orgRepo.findById(testOrgId).get();
+                existing.setName("Sandbox Test Bank");
+                existing.setSlug("sandbox-test-bank");
                 orgRepo.save(existing);
 
-                ApiKey key = apiKeyRepo.findByKeyHashAndStatus(aarohiKeyHash, "ACTIVE")
-                        .or(() -> apiKeyRepo.findAllByOrganizationId(aarohiOrgId).stream().findFirst())
+                ApiKey key = apiKeyRepo.findByKeyHashAndStatus(testKeyHash, "ACTIVE")
+                        .or(() -> apiKeyRepo.findAllByOrganizationId(testOrgId).stream().findFirst())
                         .orElseGet(() -> {
                             ApiKey k = new ApiKey();
                             k.setId(java.util.UUID.randomUUID().toString());
                             return k;
                         });
-                key.setOrganizationId(aarohiOrgId);
+                key.setOrganizationId(testOrgId);
                 key.setKeyPrefix("ar_live_admin");
-                key.setKeyHash(aarohiKeyHash);
-                key.setLabel("Aarohi Core Banking Ingestion Key");
+                key.setKeyHash(testKeyHash);
+                key.setLabel("Sandbox Test Bank Ingestion Key");
                 key.setStatus("ACTIVE");
                 apiKeyRepo.save(key);
 
-                User aarohiAdmin = userRepo.findByOrganizationIdAndEmail(aarohiOrgId, "admin@aarohibank.com")
+                User testAdmin = userRepo.findByOrganizationIdAndEmail(testOrgId, "admin@sandboxtestbank.com")
                         .or(() -> userRepo.findById("11111111-1111-1111-1111-111111111110"))
                         .orElseGet(() -> {
                             User u = new User();
                             u.setId("11111111-1111-1111-1111-111111111110");
-                            u.setOrganizationId(aarohiOrgId);
+                            u.setOrganizationId(testOrgId);
                             return u;
                         });
-                aarohiAdmin.setOrganizationId(aarohiOrgId);
-                aarohiAdmin.setEmail("admin@aarohibank.com");
-                aarohiAdmin.setPasswordHash(passwordEncoder.encode("Admin@AuditRail2026!"));
-                aarohiAdmin.setRole("ADMIN");
-                aarohiAdmin.setAccountStatus("ACTIVE");
-                aarohiAdmin.setTotpEnabled(false);
-                aarohiAdmin.setFailedLoginAttempts(0);
-                aarohiAdmin.setLockedUntil(null);
-                userRepo.save(aarohiAdmin);
+                testAdmin.setOrganizationId(testOrgId);
+                testAdmin.setEmail("admin@sandboxtestbank.com");
+                testAdmin.setPasswordHash(passwordEncoder.encode("Admin@AuditRail2026!"));
+                testAdmin.setRole("ADMIN");
+                testAdmin.setAccountStatus("ACTIVE");
+                testAdmin.setTotpEnabled(false);
+                testAdmin.setFailedLoginAttempts(0);
+                testAdmin.setLockedUntil(null);
+                userRepo.save(testAdmin);
 
-                log.info("Updated Aarohi Global Bank admin user and API key.");
+                log.info("Updated Sandbox Test Bank admin user and API key.");
             }
 
             log.info("Dev seed organizations check complete.");

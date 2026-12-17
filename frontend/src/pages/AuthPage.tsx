@@ -16,7 +16,7 @@ export const AuthPage: React.FC = () => {
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
 
   // Login form
-  const [loginEmail, setLoginEmail] = useState('admin@aarohibank.com');
+  const [loginEmail, setLoginEmail] = useState('admin@sandboxtestbank.com');
   const [loginPassword, setLoginPassword] = useState('Admin@AuditRail2026!');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -272,11 +272,11 @@ export const AuthPage: React.FC = () => {
                   <div>
                     <button
                       type="button"
-                      onClick={() => { setLoginEmail('admin@aarohibank.com'); setLoginPassword('Admin@AuditRail2026!'); }}
+                      onClick={() => { setLoginEmail('admin@sandboxtestbank.com'); setLoginPassword('Admin@AuditRail2026!'); }}
                       className="underline hover:text-foreground"
                     >
-                      Aarohi Global Bank
-                    </button>: <code className="text-foreground">admin@aarohibank.com</code>
+                      Sandbox Test Bank
+                    </button>: <code className="text-foreground">admin@sandboxtestbank.com</code>
                   </div>
                   <div>
                     <button

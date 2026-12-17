@@ -1,9 +1,9 @@
 @echo off
-title Aarohi Global Bank - Client Banking Application
+title Sandbox Test Bank - Testing Banking Application
 color 0b
 
 echo ===============================================================================
-echo                Aarohi Global Bank - Client Banking Core
+echo                Sandbox Test Bank - Testing Banking Core
 echo              Connected to AuditRail Evidentiary Ledger
 echo ===============================================================================
 echo.
@@ -15,12 +15,12 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-echo  [2/2] Launching Aarohi Global Bank Application on http://localhost:5050...
+echo  [2/2] Launching Sandbox Test Bank Application on http://localhost:5050...
 powershell -NoProfile -Command "Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -eq 5050 } | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }" >nul 2>&1
 timeout /t 1 /nobreak >nul
 echo.
 echo  -----------------------------------------------------------------------------
-echo  * Bank: Aarohi Global Bank
+echo  * Bank: Sandbox Test Bank
 echo  * Pre-configured API Key: ar_live_admin-__IWk...
 echo  * Role-based access: Manager, Cashier, Employee
 echo  -----------------------------------------------------------------------------

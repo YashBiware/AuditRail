@@ -34,7 +34,7 @@ def init_db(reset=False):
         conn.executemany(
             "INSERT INTO accounts (id, holder_name, account_type, balance, status) VALUES (?, ?, ?, ?, ?)",
             [
-                ("ACC-101", "Aarohi Capital Reserve", "TREASURY", 2500000.00, "ACTIVE"),
+                ("ACC-101", "Sandbox Treasury Reserve", "TREASURY", 2500000.00, "ACTIVE"),
                 ("ACC-102", "Apex Retail Escrow", "COMMERCIAL", 1420000.00, "ACTIVE"),
                 ("ACC-103", "Vanguard Settlement Corp", "SETTLEMENT", 885000.00, "ACTIVE"),
                 ("ACC-104", "Operations Float", "OPERATIONAL", 650000.00, "ACTIVE"),

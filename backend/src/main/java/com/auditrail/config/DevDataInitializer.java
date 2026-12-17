@@ -134,7 +134,26 @@ public class DevDataInitializer {
                 key.setLabel("Aarohi Core Banking Ingestion Key");
                 key.setStatus("ACTIVE");
                 apiKeyRepo.save(key);
-                log.info("Updated Aarohi Global Bank API key.");
+
+                User aarohiAdmin = userRepo.findByOrganizationIdAndEmail(aarohiOrgId, "admin@aarohibank.com")
+                        .or(() -> userRepo.findById("11111111-1111-1111-1111-111111111110"))
+                        .orElseGet(() -> {
+                            User u = new User();
+                            u.setId("11111111-1111-1111-1111-111111111110");
+                            u.setOrganizationId(aarohiOrgId);
+                            return u;
+                        });
+                aarohiAdmin.setOrganizationId(aarohiOrgId);
+                aarohiAdmin.setEmail("admin@aarohibank.com");
+                aarohiAdmin.setPasswordHash(passwordEncoder.encode("Admin@AuditRail2026!"));
+                aarohiAdmin.setRole("ADMIN");
+                aarohiAdmin.setAccountStatus("ACTIVE");
+                aarohiAdmin.setTotpEnabled(false);
+                aarohiAdmin.setFailedLoginAttempts(0);
+                aarohiAdmin.setLockedUntil(null);
+                userRepo.save(aarohiAdmin);
+
+                log.info("Updated Aarohi Global Bank admin user and API key.");
             }
 
             log.info("Dev seed organizations check complete.");

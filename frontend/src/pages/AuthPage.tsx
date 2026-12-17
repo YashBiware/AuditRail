@@ -16,7 +16,7 @@ export const AuthPage: React.FC = () => {
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
 
   // Login form
-  const [loginEmail, setLoginEmail] = useState('admin@acme-logistics.com');
+  const [loginEmail, setLoginEmail] = useState('admin@aarohibank.com');
   const [loginPassword, setLoginPassword] = useState('Admin@AuditRail2026!');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -268,8 +268,25 @@ export const AuthPage: React.FC = () => {
                 <p className="text-xs text-muted-foreground">
                   Pre-configured Demo Accounts:
                 </p>
-                <div className="mt-2 text-xs font-mono text-muted-foreground space-y-1">
-                  <div>Acme Logistics: <code className="text-foreground">admin@acme-logistics.com</code></div>
+                <div className="mt-2 text-xs font-mono text-muted-foreground space-y-1.5">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => { setLoginEmail('admin@aarohibank.com'); setLoginPassword('Admin@AuditRail2026!'); }}
+                      className="underline hover:text-foreground"
+                    >
+                      Aarohi Global Bank
+                    </button>: <code className="text-foreground">admin@aarohibank.com</code>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => { setLoginEmail('admin@acme-logistics.com'); setLoginPassword('Admin@AuditRail2026!'); }}
+                      className="underline hover:text-foreground"
+                    >
+                      Acme Logistics
+                    </button>: <code className="text-foreground">admin@acme-logistics.com</code>
+                  </div>
                   <div>Password: <code className="text-foreground">Admin@AuditRail2026!</code></div>
                 </div>
               </div>

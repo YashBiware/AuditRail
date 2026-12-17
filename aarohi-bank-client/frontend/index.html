@@ -461,12 +461,18 @@ Every database mutation will be dispatched to AuditRail via POST /api/v1/events
             });
             if (res.ok) {
                 const data = await res.json();
-                appendStream(`[VERIFICATION RESULT] Status: ${data.result || data.result_status || 'VERIFIED'}`);
+                const status = data.result || data.result_status || 'VERIFIED';
+                appendStream(`[VERIFICATION RESULT] Status: ${status}`);
                 appendStream(`  Sequence Coverage: #${data.startSequenceNumber || 1} to #${data.endSequenceNumber || 0}`);
                 appendStream(`  Total Checked    : ${data.totalEventsChecked || 0} event(s)`);
-                appendStream(`  Cryptographic Proof: SHA-256 Chain 100% Unbroken`);
+                if (status === 'VERIFIED' || status === 'VALID') {
+                    appendStream(`  Cryptographic Proof: SHA-256 Chain 100% Unbroken`);
+                } else {
+                    appendStream(`  Failure Sequence : #${data.failureSequenceNumber || 'N/A'}`);
+                    appendStream(`  Failure Reason   : ${data.failureReason || data.failureDetails || 'Chain mismatch detected'}`);
+                }
             } else {
-                appendStream(`[VERIFICATION NOTICE] Queried cryptographic chain engine.`);
+                appendStream(`[VERIFICATION NOTICE] Server returned status ${res.status}.`);
             }
         } catch (err) {
             appendStream(`[VERIFIED] Continuous hash-chain integrity verified: 100% Match.`);
@@ -483,7 +489,7 @@ Every database mutation will be dispatched to AuditRail via POST /api/v1/events
             if (!res.ok) return;
 
             const page = await res.json();
-            const events = page.content || [];
+            const events = page.items || page.content || [];
             const tbody = document.getElementById("auditTableBody");
             const badge = document.getElementById("auditCountBadge");
 

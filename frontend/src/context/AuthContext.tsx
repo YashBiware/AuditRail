@@ -34,7 +34,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return null;
   });
 
-  const [currentPage, setCurrentPage] = useState<'LANDING' | 'AUTH' | 'DASHBOARD'>('LANDING');
+  const [currentPage, setCurrentPage] = useState<'LANDING' | 'AUTH' | 'DASHBOARD'>(() => {
+    return localStorage.getItem('auditrail_session') ? 'DASHBOARD' : 'LANDING';
+  });
 
   useEffect(() => {
     if (session) {

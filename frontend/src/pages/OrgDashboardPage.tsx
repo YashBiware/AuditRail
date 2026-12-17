@@ -34,18 +34,35 @@ export const OrgDashboardPage: React.FC = () => {
   const [isVerifying, setIsVerifying] = useState(false);
 
   useEffect(() => {
-    fetchRecords();
-  }, [session]);
-
-  const fetchRecords = async () => {
     if (!session?.token) return;
-    setIsLoading(true);
+    fetchRecords(true);
+
+    const intervalId = window.setInterval(() => {
+      fetchRecords(false);
+    }, 3000);
+
+    const handleFocus = () => fetchRecords(false);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [session?.token]);
+
+  const fetchRecords = async (showSpinner = true) => {
+    if (!session?.token) return;
+    if (showSpinner) setIsLoading(true);
     try {
       const res = await fetch('http://localhost:8080/api/v1/audit/events?size=50', {
         headers: {
           'Authorization': `Bearer ${session.token}`
         }
       });
+      if (res.status === 401 || res.status === 403) {
+        logout();
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         setRecords(data.items || []);
@@ -53,7 +70,7 @@ export const OrgDashboardPage: React.FC = () => {
     } catch (err) {
       console.error('Failed to load audit records', err);
     } finally {
-      setIsLoading(false);
+      if (showSpinner) setIsLoading(false);
     }
   };
 
@@ -189,33 +206,46 @@ export const OrgDashboardPage: React.FC = () => {
         </div>
 
         {/* Verification Alert Banner (If verification run) */}
-        {verificationStatus && (
-          <div className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${
-            verificationStatus.resultStatus === 'VALID' || verificationStatus.discrepanciesCount === 0
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
-              : 'bg-destructive/10 border-destructive/30 text-destructive'
-          }`}>
-            <div className="flex items-center gap-3">
-              {verificationStatus.resultStatus === 'VALID' || verificationStatus.discrepanciesCount === 0 ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-              ) : (
-                <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
-              )}
-              <div className="text-xs">
-                <strong>Ledger Integrity Verification: {verificationStatus.resultStatus || 'VALID'}</strong>
-                <p className="opacity-90">
-                  Verified up to Sequence #{verificationStatus.verifiedToSequence || records.length}. Zero hash drift or sequence gaps detected.
-                </p>
+        {verificationStatus && (() => {
+          const isValid =
+            verificationStatus.result === 'VERIFIED' ||
+            verificationStatus.resultStatus === 'VALID' ||
+            verificationStatus.discrepanciesCount === 0;
+          const displayStatus =
+            verificationStatus.result || verificationStatus.resultStatus || (isValid ? 'VERIFIED' : 'FAILED');
+          const verifiedSeq =
+            verificationStatus.endSequenceNumber ?? verificationStatus.verifiedToSequence ?? records.length;
+
+          return (
+            <div className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${
+              isValid
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                : 'bg-destructive/10 border-destructive/30 text-destructive'
+            }`}>
+              <div className="flex items-center gap-3">
+                {isValid ? (
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
+                )}
+                <div className="text-xs">
+                  <strong>Ledger Integrity Verification: {displayStatus}</strong>
+                  <p className="opacity-90">
+                    {isValid
+                      ? `Verified up to Sequence #${verifiedSeq}. Zero hash drift or sequence gaps detected.`
+                      : `Tampering or gap detected at Sequence #${verificationStatus.failureSequenceNumber ?? 'N/A'}: ${verificationStatus.failureReason || verificationStatus.failureDetails || 'Hash chain mismatch'}.`}
+                  </p>
+                </div>
               </div>
+              <button
+                onClick={() => setVerificationStatus(null)}
+                className="text-xs font-mono underline opacity-70 hover:opacity-100"
+              >
+                Dismiss
+              </button>
             </div>
-            <button
-              onClick={() => setVerificationStatus(null)}
-              className="text-xs font-mono underline opacity-70 hover:opacity-100"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Audit Trail Explorer Table */}
         <div className="bg-card border border-border rounded-xl shadow-card overflow-hidden">
@@ -240,7 +270,7 @@ export const OrgDashboardPage: React.FC = () => {
               </div>
 
               <button
-                onClick={fetchRecords}
+                onClick={() => fetchRecords(true)}
                 disabled={isLoading}
                 className="p-1.5 rounded-lg border border-border hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
                 title="Refresh Records"

@@ -308,7 +308,7 @@ export const OrgDashboardPage: React.FC = () => {
                   </tr>
                 ) : (
                   filteredRecords.map((r) => (
-                    <tr key={r.id} className="hover:bg-secondary/40 transition-colors">
+                    <tr key={r.id} className="hover:bg-secondary/40 transition-colors align-top">
                       <td className="py-3 px-4 font-bold text-signal">
                         #{r.sequenceNumber}
                       </td>

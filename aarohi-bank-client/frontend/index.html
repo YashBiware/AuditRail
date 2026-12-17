@@ -212,7 +212,7 @@
 
                 <div class="form-group" id="amountGroup">
                     <label>Amount (INR)</label>
-                    <input type="number" id="txAmount" value="75000" min="1" step="100">
+                    <input type="number" id="txAmount" value="75000" min="1" step="1" required>
                 </div>
 
                 <button type="submit" id="btnSubmit" class="btn-primary" style="width: 100%;">
@@ -360,12 +360,13 @@ Every database mutation will be dispatched to AuditRail via POST /api/v1/events
         if (action === "FUNDS_TRANSFER") {
             amountGroup.style.display = "block";
             accToGroup.style.display = "block";
-        } else if (action === "LEDGER_QUERY") {
-            amountGroup.style.display = "none";
-            accToGroup.style.display = "none";
+            document.getElementById("txAmount").required = true;
+            document.getElementById("accTo").required = true;
         } else {
             amountGroup.style.display = "none";
             accToGroup.style.display = "none";
+            document.getElementById("txAmount").required = false;
+            document.getElementById("accTo").required = false;
         }
     }
 

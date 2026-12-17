@@ -16,6 +16,8 @@ if %errorlevel% neq 0 (
 )
 
 echo  [2/2] Launching Aarohi Global Bank Application on http://localhost:5050...
+powershell -NoProfile -Command "Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -eq 5050 } | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }" >nul 2>&1
+timeout /t 1 /nobreak >nul
 echo.
 echo  -----------------------------------------------------------------------------
 echo  * Bank: Aarohi Global Bank

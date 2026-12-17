@@ -15,6 +15,7 @@ interface AuthContextType {
   session: UserSession | null;
   login: (sessionData: UserSession) => void;
   logout: () => void;
+  switchAccount: () => void;
   currentPage: 'LANDING' | 'AUTH' | 'DASHBOARD';
   setCurrentPage: (page: 'LANDING' | 'AUTH' | 'DASHBOARD') => void;
 }
@@ -56,8 +57,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCurrentPage('LANDING');
   };
 
+  const switchAccount = () => {
+    setSession(null);
+    setCurrentPage('AUTH');
+  };
+
   return (
-    <AuthContext.Provider value={{ session, login, logout, currentPage, setCurrentPage }}>
+    <AuthContext.Provider value={{ session, login, logout, switchAccount, currentPage, setCurrentPage }}>
       {children}
     </AuthContext.Provider>
   );

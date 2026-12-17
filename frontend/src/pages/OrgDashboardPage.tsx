@@ -26,7 +26,7 @@ interface AuditRecord {
 }
 
 export const OrgDashboardPage: React.FC = () => {
-  const { session, logout } = useAuth();
+  const { session, logout, switchAccount } = useAuth();
   const [records, setRecords] = useState<AuditRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -54,7 +54,7 @@ export const OrgDashboardPage: React.FC = () => {
     if (!session?.token) return;
     if (showSpinner) setIsLoading(true);
     try {
-      const res = await fetch('http://localhost:8080/api/v1/audit/events?size=50', {
+      const res = await fetch('http://localhost:8080/api/v1/audit/events?size=100', {
         headers: {
           'Authorization': `Bearer ${session.token}`
         }
@@ -301,9 +301,25 @@ export const OrgDashboardPage: React.FC = () => {
                   </tr>
                 ) : filteredRecords.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-muted-foreground space-y-2">
-                      <p className="text-sm font-sans font-medium text-foreground">No audit events recorded yet</p>
-                      <p className="text-xs">Send HTTP POST requests with your API key to start logging unalterable actions.</p>
+                    <td colSpan={6} className="py-12 text-center text-muted-foreground space-y-2.5">
+                      <p className="text-sm font-sans font-medium text-foreground">
+                        {records.length === 0
+                          ? `No audit events recorded yet for ${session?.organizationName || 'this organization'}`
+                          : 'No matching audit events found'}
+                      </p>
+                      <p className="text-xs font-sans">
+                        Send HTTP POST requests with your organization&apos;s API key to log unalterable actions.
+                      </p>
+                      {records.length === 0 && session?.organizationId !== '11111111-1111-1111-1111-111111111111' && (
+                        <div className="pt-2">
+                          <button
+                            onClick={switchAccount}
+                            className="px-3.5 py-1.5 rounded-lg bg-signal text-signal-foreground text-xs font-mono font-medium hover:bg-signal/90 transition-all"
+                          >
+                            Switch Account (Sign in to Aarohi Global Bank)
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ) : (

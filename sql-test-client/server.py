@@ -60,7 +60,11 @@ def extract_action_and_target(sql):
     return action[:128], target[:250]
 
 
-def dispatch_to_auditrail(sql, ok, rows_affected, error_msg=None):
+def dispatch_to_auditrail(sql, ok, rows_affected, error_msg=None, api_key=None):
+    key_to_use = AUDITRAIL_API_KEY if api_key is None else api_key.strip()
+    if not key_to_use:
+        return False, "Missing API key"
+
     action, target = extract_action_and_target(sql)
     if not ok:
         action = f"{action}_ERR"[:128]
@@ -82,15 +86,21 @@ def dispatch_to_auditrail(sql, ok, rows_affected, error_msg=None):
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "X-AuditRail-API-Key": AUDITRAIL_API_KEY,
+            "X-AuditRail-API-Key": key_to_use,
         },
         method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=3) as resp:
-            return 200 <= resp.status < 300
+            if 200 <= resp.status < 300:
+                return True, "Reflected to AuditRail"
+            return False, f"AuditRail HTTP {resp.status}"
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            return False, f"Invalid API key (HTTP {exc.code})"
+        return False, f"AuditRail HTTP {exc.code}"
     except Exception:
-        return False
+        return False, "AuditRail offline"
 
 
 def get_tables(conn):
@@ -98,13 +108,19 @@ def get_tables(conn):
     return [row[0] for row in cur.fetchall()]
 
 
-def execute_sql(sql):
+def execute_sql(sql, api_key=None):
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     try:
         stripped = sql.strip()
         if not stripped:
-            return {"ok": False, "error": "SQL query is empty.", "reflected": False, "tables": get_tables(conn)}
+            return {
+                "ok": False,
+                "error": "SQL query is empty.",
+                "reflected": False,
+                "reflectMessage": "Not sent",
+                "tables": get_tables(conn),
+            }
 
         # Split statements safely using sqlite3.complete_statement
         statements = []
@@ -147,7 +163,9 @@ def execute_sql(sql):
                 rows = [list(r) for r in preview.fetchall()]
 
         tables = get_tables(conn)
-        reflected = dispatch_to_auditrail(stripped, True, rows_affected if rows_affected else len(rows))
+        reflected, reflect_msg = dispatch_to_auditrail(
+            stripped, True, rows_affected if rows_affected else len(rows), api_key=api_key
+        )
         return {
             "ok": True,
             "columns": columns,
@@ -156,17 +174,19 @@ def execute_sql(sql):
             "rowCount": len(rows),
             "tables": tables,
             "reflected": reflected,
+            "reflectMessage": reflect_msg,
         }
     except Exception as exc:
         conn.rollback()
         err_msg = str(exc)
         tables = get_tables(conn)
-        reflected = dispatch_to_auditrail(sql.strip(), False, 0, err_msg)
+        reflected, reflect_msg = dispatch_to_auditrail(sql.strip(), False, 0, err_msg, api_key=api_key)
         return {
             "ok": False,
             "error": err_msg,
             "tables": tables,
             "reflected": reflected,
+            "reflectMessage": reflect_msg,
         }
     finally:
         conn.close()
@@ -217,7 +237,7 @@ class SqlRunnerHandler(http.server.SimpleHTTPRequestHandler):
             body = {}
 
         if self.path == "/api/sql":
-            result = execute_sql(body.get("sql", ""))
+            result = execute_sql(body.get("sql", ""), body.get("apiKey"))
             self.send_json(200, result)
             return
 

@@ -37,6 +37,33 @@
             padding: 16px;
             margin-bottom: 16px;
         }
+        .api-key-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .api-key-bar label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+        .api-key-bar input {
+            flex: 1;
+            padding: 6px 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.5px;
+            border: 1px solid #CBD5E1;
+            border-radius: 4px;
+            background: #F8FAFC;
+            color: #0F172A;
+            outline: none;
+        }
+        .api-key-bar input:focus {
+            border-color: #2563EB;
+            background: #FFFFFF;
+        }
         textarea {
             width: 100%;
             min-height: 130px;
@@ -141,6 +168,11 @@
 </div>
 
 <div class="editor-card">
+    <div class="api-key-bar">
+        <label for="apiKeyInput">AuditRail API Key:</label>
+        <input type="text" id="apiKeyInput" spellcheck="false" placeholder="Paste AuditRail X-AuditRail-API-Key...">
+        <button type="button" onclick="resetApiKey()">Default Key</button>
+    </div>
     <textarea id="sqlInput" spellcheck="false" placeholder="Enter SQL query here (Ctrl + Enter to run)...">SELECT * FROM accounts;</textarea>
     <div class="actions">
         <div class="presets">
@@ -165,11 +197,23 @@
 </div>
 
 <script>
+    const DEFAULT_API_KEY = "ar_live_admin-__IWkYasdhUhhYtU18jD3zVci2H6oZ7fJ";
+    const apiKeyInput = document.getElementById("apiKeyInput");
     const sqlInput = document.getElementById("sqlInput");
     const statusText = document.getElementById("statusText");
     const reflectText = document.getElementById("reflectText");
     const resultArea = document.getElementById("resultArea");
     const tablesInfo = document.getElementById("tablesInfo");
+
+    apiKeyInput.value = localStorage.getItem("sql_runner_api_key") ?? DEFAULT_API_KEY;
+    apiKeyInput.addEventListener("input", () => {
+        localStorage.setItem("sql_runner_api_key", apiKeyInput.value);
+    });
+
+    function resetApiKey() {
+        apiKeyInput.value = DEFAULT_API_KEY;
+        localStorage.setItem("sql_runner_api_key", DEFAULT_API_KEY);
+    }
 
     function setQuery(q) {
         sqlInput.value = q;
@@ -221,7 +265,7 @@
             const res = await fetch("/api/sql", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ sql })
+                body: JSON.stringify({ sql, apiKey: apiKeyInput.value })
             });
             const data = await res.json();
             const ms = Math.round(performance.now() - start);
@@ -243,7 +287,7 @@
                 statusText.textContent = `SQL Error: ${data.error}`;
             }
 
-            reflectText.textContent = data.reflected ? "Reflected to AuditRail" : "AuditRail offline";
+            reflectText.textContent = data.reflectMessage || (data.reflected ? "Reflected to AuditRail" : "AuditRail offline");
             reflectText.className = data.reflected ? "status-ok" : "status-err";
         } catch (err) {
             statusText.className = "status-err";

@@ -66,3 +66,4 @@ minio-data/
 mysql-data/
 
 backend/data/
+sql-test-client/*.db

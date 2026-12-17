@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Query Runner</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #F8FAFC;
+            color: #0F172A;
+            padding: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .tables-info {
+            font-size: 12px;
+            color: #475569;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .editor-card, .result-card {
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 130px;
+            padding: 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13.5px;
+            line-height: 1.5;
+            border: 1px solid #CBD5E1;
+            border-radius: 4px;
+            background: #F8FAFC;
+            color: #0F172A;
+            resize: vertical;
+            outline: none;
+        }
+        textarea:focus {
+            border-color: #2563EB;
+            background: #FFFFFF;
+        }
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .presets {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        button {
+            font-family: inherit;
+            font-size: 12.5px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: #334155;
+        }
+        button:hover {
+            background: #F1F5F9;
+        }
+        button.run-btn {
+            background: #0F172A;
+            color: #FFFFFF;
+            border-color: #0F172A;
+            font-weight: 600;
+            padding: 8px 18px;
+        }
+        button.run-btn:hover {
+            background: #1E293B;
+        }
+        .status-line {
+            font-size: 12.5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #E2E8F0;
+            color: #334155;
+            display: flex;
+            justify-content: space-between;
+        }
+        .status-err {
+            color: #B91C1C;
+        }
+        .status-ok {
+            color: #047857;
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        th, td {
+            border: 1px solid #E2E8F0;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background: #F1F5F9;
+            font-weight: 600;
+            color: #1E293B;
+        }
+        .empty {
+            color: #64748B;
+            font-size: 13px;
+            padding: 12px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="title">SQL Query Runner</div>
+    <div class="tables-info" id="tablesInfo">Tables: loading...</div>
+</div>
+
+<div class="editor-card">
+    <textarea id="sqlInput" spellcheck="false" placeholder="Enter SQL query here (Ctrl + Enter to run)...">SELECT * FROM accounts;</textarea>
+    <div class="actions">
+        <div class="presets">
+            <button type="button" onclick="setQuery('SELECT * FROM accounts;')">SELECT</button>
+            <button type="button" onclick="setQuery(&quot;INSERT INTO accounts (id, holder_name, account_type, balance, status) VALUES ('ACC-105', 'New Test Corp', 'COMMERCIAL', 500000.00, 'ACTIVE');&quot;)">INSERT</button>
+            <button type="button" onclick="setQuery(&quot;UPDATE accounts SET balance = balance - 25000 WHERE id = 'ACC-101';&quot;)">UPDATE</button>
+            <button type="button" onclick="setQuery(&quot;DELETE FROM accounts WHERE id = 'ACC-105';&quot;)">DELETE</button>
+            <button type="button" onclick="resetDb()">Reset DB</button>
+        </div>
+        <button type="button" class="run-btn" onclick="runSql()">Run Query (Ctrl+Enter)</button>
+    </div>
+</div>
+
+<div class="result-card">
+    <div class="status-line">
+        <span id="statusText">Ready</span>
+        <span id="reflectText"></span>
+    </div>
+    <div class="table-wrap" id="resultArea">
+        <div class="empty">Run a query to inspect results.</div>
+    </div>
+</div>
+
+<script>
+    const sqlInput = document.getElementById("sqlInput");
+    const statusText = document.getElementById("statusText");
+    const reflectText = document.getElementById("reflectText");
+    const resultArea = document.getElementById("resultArea");
+    const tablesInfo = document.getElementById("tablesInfo");
+
+    function setQuery(q) {
+        sqlInput.value = q;
+        sqlInput.focus();
+    }
+
+    sqlInput.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            runSql();
+        }
+    });
+
+    function renderTable(columns, rows) {
+        if (!columns || columns.length === 0) {
+            resultArea.innerHTML = '<div class="empty">Query executed. No result set returned.</div>';
+            return;
+        }
+        const ths = columns.map(c => `<th>${escapeHtml(String(c))}</th>`).join("");
+        const trs = rows.map(row =>
+            "<tr>" + row.map(val => `<td>${val === null ? "NULL" : escapeHtml(String(val))}</td>`).join("") + "</tr>"
+        ).join("");
+        resultArea.innerHTML = `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function loadInitial() {
+        try {
+            const res = await fetch("/api/tables");
+            const data = await res.json();
+            tablesInfo.textContent = "Tables: " + (data.tables.join(", ") || "none");
+            renderTable(data.columns, data.rows);
+        } catch (err) {
+            statusText.textContent = "Error loading initial tables";
+        }
+    }
+
+    async function runSql() {
+        const sql = sqlInput.value;
+        const start = performance.now();
+        statusText.className = "";
+        statusText.textContent = "Running...";
+        reflectText.textContent = "";
+
+        try {
+            const res = await fetch("/api/sql", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ sql })
+            });
+            const data = await res.json();
+            const ms = Math.round(performance.now() - start);
+
+            if (data.tables) {
+                tablesInfo.textContent = "Tables: " + (data.tables.join(", ") || "none");
+            }
+
+            if (data.ok) {
+                statusText.className = "status-ok";
+                if (data.rowsAffected > 0) {
+                    statusText.textContent = `OK (${ms} ms) — ${data.rowsAffected} row(s) affected`;
+                } else {
+                    statusText.textContent = `OK (${ms} ms) — ${data.rowCount} row(s)`;
+                }
+                renderTable(data.columns, data.rows);
+            } else {
+                statusText.className = "status-err";
+                statusText.textContent = `SQL Error: ${data.error}`;
+            }
+
+            reflectText.textContent = data.reflected ? "Reflected to AuditRail" : "AuditRail offline";
+            reflectText.className = data.reflected ? "status-ok" : "status-err";
+        } catch (err) {
+            statusText.className = "status-err";
+            statusText.textContent = "Runner connection error: " + err.message;
+        }
+    }
+
+    async function resetDb() {
+        const res = await fetch("/api/reset", { method: "POST" });
+        const data = await res.json();
+        tablesInfo.textContent = "Tables: " + (data.tables.join(", ") || "none");
+        statusText.className = "status-ok";
+        statusText.textContent = "Database reset to initial state";
+        reflectText.textContent = "";
+        renderTable(data.columns, data.rows);
+    }
+
+    loadInitial();
+</script>
+
+</body>
+</html>
